@@ -1,0 +1,215 @@
+import React, { useState } from "react";
+import "./App.css";
+
+const scenarios = [
+  {
+    id: 1,
+    title: "Residential - Cracked Front Window",
+    issues: [
+      "Our big front window cracked during the storm.",
+      "The living room window split right across the middle.",
+      "We taped it up, but it looks terrible from the street."
+    ],
+    objections: {
+      easy: ["We just want it fixed soon, what’s the cost?"],
+      moderate: ["That sounds expensive… maybe we’ll wait a bit."],
+      difficult: [
+        "I don’t know if we can afford this right now.",
+        "Maybe we’ll just live with it—it’s not urgent.",
+        "I’m worried you’ll tear up the living room replacing it."
+      ]
+    }
+  },
+  {
+    id: 2,
+    title: "Residential - Patio Door Upgrade",
+    issues: [
+      "We’re tired of our sliding door sticking all the time.",
+      "The glass is cloudy, and it’s hard to open.",
+      "We want something safer and easier to use."
+    ],
+    objections: {
+      easy: ["Sounds good—what’s the price?"],
+      moderate: ["Hmm… maybe we’ll keep it as is for now."],
+      difficult: [
+        "This seems like a luxury, not a need.",
+        "That’s more than we expected—we might pass.",
+        "We don’t want construction mess inside."
+      ]
+    }
+  },
+  {
+    id: 3,
+    title: "Home Enhancement - Energy Efficient Windows",
+    issues: [
+      "Our energy bills are too high.",
+      "The house gets really drafty in winter.",
+      "We want windows that look nicer too."
+    ],
+    objections: {
+      easy: ["Makes sense—what’s the next step?"],
+      moderate: ["That sounds costly… maybe next year."],
+      difficult: [
+        "We just can’t afford this upgrade.",
+        "I’m not convinced it’ll really save money.",
+        "We’d rather keep our cash right now."
+      ]
+    }
+  },
+  {
+    id: 4,
+    title: "Home Enhancement - Custom Shower Glass",
+    issues: [
+      "We want a modern look for our bathroom.",
+      "The current shower curtain feels cheap.",
+      "We’re hoping for something upscale."
+    ],
+    objections: {
+      easy: ["That sounds nice—when could you install?"],
+      moderate: ["Hmm… maybe it’s more than we need."],
+      difficult: [
+        "That’s way out of budget.",
+        "We’re worried about water leaks with glass doors.",
+        "It feels unnecessary right now."
+      ]
+    }
+  },
+  {
+    id: 5,
+    title: "Auto - Windshield Replacement",
+    issues: [
+      "A rock cracked my windshield on the highway.",
+      "It’s spreading across the glass quickly.",
+      "I need it fixed so I can drive safely."
+    ],
+    objections: {
+      easy: ["Okay—how soon can it be replaced?"],
+      moderate: ["Will insurance even cover this?"],
+      difficult: [
+        "I’ll just drive with it for now.",
+        "That price is too high—we’ll wait.",
+        "I don’t want to leave my car all day."
+      ]
+    }
+  }
+];
+
+function App() {
+  const [transcript, setTranscript] = useState([]);
+  const [input, setInput] = useState("");
+  const [scenario, setScenario] = useState(scenarios[0]);
+  const [difficulty, setDifficulty] = useState("easy");
+  const [started, setStarted] = useState(false);
+
+  const startRoleplay = () => {
+    setTranscript([
+      {
+        role: "customer",
+        text: "Hello, how are you today? What would you like help with today?"
+      }
+    ]);
+    setStarted(true);
+  };
+
+  const handleSend = () => {
+    if (!input.trim()) return;
+
+    const newTranscript = [...transcript, { role: "rep", text: input.trim() }];
+    let botReply = "";
+
+    if (input.toLowerCase().includes("finance")) {
+      botReply =
+        "Hmm… monthly payments could help. Can you explain how that works?";
+    } else if (input.toLowerCase().includes("schedule")) {
+      botReply = "Okay, I might be ready—what day works for you?";
+    } else {
+      const objections = scenario.objections[difficulty];
+      botReply = objections[Math.floor(Math.random() * objections.length)];
+    }
+
+    setTranscript([...newTranscript, { role: "customer", text: botReply }]);
+    setInput("");
+  };
+
+  return (
+    <div className="App max-w-2xl mx-auto p-4">
+      <h1 className="text-xl font-bold mb-4">Glass Doctor Roleplay Trainer</h1>
+
+      {/* Scenario & Difficulty selectors */}
+      <div className="mb-2">
+        <label className="block text-sm">Scenario:</label>
+        <select
+          value={scenario.id}
+          onChange={(e) =>
+            setScenario(scenarios.find((s) => s.id === Number(e.target.value)))
+          }
+          className="border rounded p-2 w-full"
+        >
+          {scenarios.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.title}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="mb-4">
+        <label className="block text-sm">Difficulty:</label>
+        <select
+          value={difficulty}
+          onChange={(e) => setDifficulty(e.target.value)}
+          className="border rounded p-2 w-full"
+        >
+          <option value="easy">Easy</option>
+          <option value="moderate">Moderate</option>
+          <option value="difficult">Difficult</option>
+        </select>
+      </div>
+
+      {!started ? (
+        <button
+          onClick={startRoleplay}
+          className="bg-green-600 text-white px-4 py-2 rounded mb-4"
+        >
+          Begin Roleplay
+        </button>
+      ) : null}
+
+      <div className="border rounded p-3 h-80 overflow-y-auto bg-gray-50 mb-4 text-left">
+        {transcript.map((m, idx) => (
+          <div
+            key={idx}
+            className={`mb-2 ${
+              m.role === "rep" ? "text-blue-600 text-right" : "text-gray-800"
+            }`}
+          >
+            <b>{m.role === "rep" ? "You" : "Customer"}:</b> {m.text}
+          </div>
+        ))}
+      </div>
+
+      {started && (
+        <div className="flex gap-2">
+          <input
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Type your response..."
+            className="flex-1 border rounded p-2"
+          />
+          <button
+            onClick={handleSend}
+            className="bg-blue-600 text-white px-4 py-2 rounded"
+          >
+            Send
+          </button>
+        </div>
+      )}
+
+      <div className="text-xs text-gray-500 mt-3">
+        💡 Tip: Use CUSTOMER model. Try assumptive closes + soft financing.
+      </div>
+    </div>
+  );
+}
+
+export default App;
